@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CarbonOS — Emission Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f0a;
+    --surface: #111811;
+    --surface2: #162016;
+    --border: #1e2e1e;
+    --accent: #22c55e;
+    --accent2: #4ade80;
+    --accent3: #86efac;
+    --warn: #f97316;
+    --danger: #ef4444;
+    --text: #e8f5e8;
+    --text2: #9ab89a;
+    --text3: #5a7a5a;
+    --glass: rgba(34,197,94,0.06);
+    --font-head: 'Syne', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+    --font-body: 'Inter', sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:var(--font-body);overflow-x:hidden}
+
+  /* PAGE SYSTEM */
+  .page{display:none;min-height:100vh;animation:fadeIn 0.4s ease}
+  .page.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:1rem 2.5rem;border-bottom:1px solid var(--border);backdrop-filter:blur(20px);background:rgba(10,15,10,0.85)}
+  .nav-logo{font-family:var(--font-head);font-size:1.3rem;font-weight:800;color:var(--accent);cursor:pointer;letter-spacing:-0.02em}
+  .nav-logo span{color:var(--text2)}
+  .nav-links{display:flex;gap:0.25rem;align-items:center}
+  .nav-link{padding:0.45rem 1rem;border-radius:6px;cursor:pointer;font-size:0.85rem;color:var(--text2);transition:all 0.2s;font-family:var(--font-body);font-weight:500;border:none;background:none}
+  .nav-link:hover{color:var(--text);background:var(--surface2)}
+  .nav-link.active{color:var(--accent);background:rgba(34,197,94,0.1)}
+  .nav-cta{padding:0.45rem 1.2rem;background:var(--accent);color:#0a0f0a;border-radius:6px;cursor:pointer;font-size:0.85rem;font-weight:700;font-family:var(--font-head);border:none;transition:all 0.2s}
+  .nav-cta:hover{background:var(--accent2);transform:translateY(-1px)}
+
+  /* ═══════════════════ HOME PAGE ═══════════════════ */
+  #home{padding-top:0}
+  .hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem;position:relative;overflow:hidden}
+  .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 60%,rgba(34,197,94,0.08) 0%,transparent 70%)}
+  .hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:60px 60px;opacity:0.4}
+  .hero-badge{display:inline-flex;align-items:center;gap:0.5rem;padding:0.4rem 1rem;border:1px solid var(--border);border-radius:100px;font-size:0.75rem;color:var(--accent);font-family:var(--font-mono);margin-bottom:2rem;background:var(--glass)}
+  .hero-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+  .hero h1{font-family:var(--font-head);font-size:clamp(3rem,7vw,6rem);font-weight:800;line-height:1;letter-spacing:-0.03em;margin-bottom:1.5rem;position:relative}
+  .hero h1 .line2{color:var(--accent)}
+  .hero-sub{font-size:1.1rem;color:var(--text2);max-width:540px;line-height:1.7;margin-bottom:3rem;font-weight:300}
+  .hero-actions{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+  .btn-primary{padding:0.85rem 2rem;background:var(--accent);color:#0a0f0a;border-radius:8px;font-family:var(--font-head);font-weight:700;font-size:0.95rem;cursor:pointer;border:none;transition:all 0.2s}
+  .btn-primary:hover{background:var(--accent2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(34,197,94,0.3)}
+  .btn-secondary{padding:0.85rem 2rem;background:transparent;color:var(--text);border:1px solid var(--border);border-radius:8px;font-family:var(--font-head);font-weight:600;font-size:0.95rem;cursor:pointer;transition:all 0.2s}
+  .btn-secondary:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+
+  .hero-stats{display:flex;gap:3rem;margin-top:5rem;padding-top:3rem;border-top:1px solid var(--border);position:relative}
+  .stat-item{text-align:center}
+  .stat-num{font-family:var(--font-head);font-size:2.2rem;font-weight:800;color:var(--accent)}
+  .stat-label{font-size:0.8rem;color:var(--text3);font-family:var(--font-mono);margin-top:0.3rem}
+
+  /* FEATURES SECTION */
+  .section{padding:6rem 2.5rem;max-width:1200px;margin:0 auto}
+  .section-label{font-family:var(--font-mono);font-size:0.75rem;color:var(--accent);letter-spacing:0.1em;margin-bottom:1rem}
+  .section-title{font-family:var(--font-head);font-size:clamp(2rem,4vw,3rem);font-weight:800;letter-spacing:-0.02em;margin-bottom:1.5rem}
+  .section-sub{color:var(--text2);font-size:1rem;max-width:500px;line-height:1.7}
+
+  .features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:4rem}
+  .feat-card{padding:2rem;border:1px solid var(--border);border-radius:12px;background:var(--surface);transition:all 0.3s;position:relative;overflow:hidden}
+  .feat-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--glass),transparent);opacity:0;transition:opacity 0.3s}
+  .feat-card:hover{border-color:rgba(34,197,94,0.3);transform:translateY(-4px)}
+  .feat-card:hover::before{opacity:1}
+  .feat-icon{width:44px;height:44px;border-radius:10px;background:rgba(34,197,94,0.1);display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:1.2rem;border:1px solid rgba(34,197,94,0.2)}
+  .feat-title{font-family:var(--font-head);font-weight:700;font-size:1rem;margin-bottom:0.6rem}
+  .feat-desc{font-size:0.85rem;color:var(--text2);line-height:1.65}
+
+  /* HOW IT WORKS */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;margin-top:4rem;position:relative}
+  .steps::before{content:'';position:absolute;top:24px;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--border),var(--border),transparent)}
+  .step{text-align:center;position:relative}
+  .step-num{width:48px;height:48px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:0.85rem;color:var(--accent);margin:0 auto 1rem;position:relative;z-index:1}
+  .step-title{font-family:var(--font-head);font-weight:700;font-size:0.95rem;margin-bottom:0.5rem}
+  .step-desc{font-size:0.82rem;color:var(--text2);line-height:1.6}
+
+  /* ═══════════════════ ABOUT PAGE ═══════════════════ */
+  #about{padding-top:5rem}
+  .about-hero{padding:5rem 2.5rem 3rem;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+  .about-label{font-family:var(--font-mono);font-size:0.75rem;color:var(--accent);letter-spacing:0.1em;margin-bottom:1rem}
+  .about-title{font-family:var(--font-head);font-size:clamp(2.5rem,4vw,3.5rem);font-weight:800;letter-spacing:-0.03em;line-height:1.05;margin-bottom:1.5rem}
+  .about-text{color:var(--text2);line-height:1.8;font-size:0.95rem;margin-bottom:1rem}
+  .about-visual{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;position:relative;overflow:hidden}
+  .about-visual::before{content:'';position:absolute;top:-40px;right:-40px;width:150px;height:150px;background:radial-gradient(circle,rgba(34,197,94,0.15),transparent 70%)}
+  .emission-breakdown{display:flex;flex-direction:column;gap:1rem}
+  .emission-row{display:flex;align-items:center;gap:1rem}
+  .emission-label{font-size:0.8rem;color:var(--text2);width:100px;font-family:var(--font-mono);flex-shrink:0}
+  .emission-bar-wrap{flex:1;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}
+  .emission-bar{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 1s ease}
+  .emission-val{font-size:0.8rem;font-family:var(--font-mono);color:var(--accent);width:50px;text-align:right}
+
+  .mission-section{padding:3rem 2.5rem 5rem;max-width:1200px;margin:0 auto}
+  .mission-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem}
+  .mission-card{padding:2rem;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+  .mission-card-icon{font-size:2rem;margin-bottom:1rem}
+  .mission-card-title{font-family:var(--font-head);font-weight:700;margin-bottom:0.75rem}
+  .mission-card-text{font-size:0.85rem;color:var(--text2);line-height:1.7}
+
+  .team-section{padding:3rem 2.5rem 5rem;max-width:1200px;margin:0 auto;border-top:1px solid var(--border)}
+  .team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:3rem}
+  .team-card{padding:1.5rem;border:1px solid var(--border);border-radius:12px;background:var(--surface);text-align:center;transition:all 0.3s}
+  .team-card:hover{border-color:rgba(34,197,94,0.3);transform:translateY(-3px)}
+  .team-avatar{width:64px;height:64px;border-radius:50%;margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;font-size:1.5rem;border:2px solid var(--border)}
+  .team-name{font-family:var(--font-head);font-weight:700;font-size:0.95rem;margin-bottom:0.3rem}
+  .team-role{font-size:0.78rem;color:var(--accent);font-family:var(--font-mono)}
+
+  /* ═══════════════════ LOGIN PAGE ═══════════════════ */
+  #login{padding-top:0;min-height:100vh;display:flex}
+  .login-left{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem}
+  .login-right{width:480px;background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem;position:relative;overflow:hidden}
+  .login-right::before{content:'';position:absolute;top:-100px;right:-100px;width:300px;height:300px;background:radial-gradient(circle,rgba(34,197,94,0.08),transparent 70%)}
+  .login-brand{font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--accent);margin-bottom:0.5rem}
+  .login-brand-sub{font-size:0.85rem;color:var(--text2);margin-bottom:3rem}
+  .login-visual{width:100%;max-width:320px}
+  .mini-dashboard{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;font-size:0.8rem}
+  .mini-dash-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem}
+  .mini-dash-title{font-family:var(--font-head);font-weight:700;font-size:0.9rem}
+  .mini-dash-badge{background:rgba(34,197,94,0.1);color:var(--accent);padding:0.2rem 0.6rem;border-radius:100px;font-size:0.7rem;font-family:var(--font-mono)}
+  .mini-bars{display:flex;flex-direction:column;gap:0.75rem}
+  .mini-bar-row{display:flex;align-items:center;gap:0.75rem}
+  .mini-bar-label{width:60px;font-size:0.72rem;color:var(--text2)}
+  .mini-bar-bg{flex:1;height:6px;background:var(--bg);border-radius:3px;overflow:hidden}
+  .mini-bar-fill{height:100%;border-radius:3px}
+  .mini-bar-val{width:35px;text-align:right;font-family:var(--font-mono);font-size:0.7rem;color:var(--accent)}
+
+  .login-form-wrap{width:100%;max-width:360px}
+  .login-title{font-family:var(--font-head);font-size:1.8rem;font-weight:800;margin-bottom:0.5rem}
+  .login-sub{font-size:0.875rem;color:var(--text2);margin-bottom:2.5rem}
+  .form-tabs{display:flex;gap:0.5rem;margin-bottom:2rem;background:var(--surface2);padding:4px;border-radius:8px}
+  .form-tab{flex:1;padding:0.6rem;text-align:center;border-radius:6px;cursor:pointer;font-size:0.85rem;font-weight:600;font-family:var(--font-head);color:var(--text2);transition:all 0.2s;border:none;background:none}
+  .form-tab.active{background:var(--accent);color:#0a0f0a}
+  .form-group{margin-bottom:1.2rem}
+  .form-label{display:block;font-size:0.8rem;color:var(--text2);margin-bottom:0.5rem;font-family:var(--font-mono)}
+  .form-input{width:100%;padding:0.75rem 1rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:0.9rem;font-family:var(--font-body);transition:all 0.2s;outline:none}
+  .form-input:focus{border-color:var(--accent);background:rgba(34,197,94,0.04)}
+  .form-input::placeholder{color:var(--text3)}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .form-select{width:100%;padding:0.75rem 1rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:0.9rem;font-family:var(--font-body);outline:none;cursor:pointer}
+  .form-select:focus{border-color:var(--accent)}
+  .form-select option{background:var(--surface2)}
+  .forgot{font-size:0.8rem;color:var(--accent);cursor:pointer;text-align:right;margin-top:-0.8rem;margin-bottom:1.2rem}
+  .forgot:hover{text-decoration:underline}
+  .submit-btn{width:100%;padding:0.9rem;background:var(--accent);color:#0a0f0a;border:none;border-radius:8px;font-family:var(--font-head);font-weight:700;font-size:1rem;cursor:pointer;transition:all 0.2s;margin-top:0.5rem}
+  .submit-btn:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 6px 20px rgba(34,197,94,0.3)}
+  .divider{display:flex;align-items:center;gap:1rem;margin:1.5rem 0;color:var(--text3);font-size:0.8rem}
+  .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+  .oauth-btn{width:100%;padding:0.75rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);cursor:pointer;font-size:0.875rem;font-family:var(--font-body);display:flex;align-items:center;justify-content:center;gap:0.5rem;transition:all 0.2s}
+  .oauth-btn:hover{border-color:rgba(34,197,94,0.3);background:rgba(34,197,94,0.04)}
+
+  /* ═══════════════════ DASHBOARD PAGE ═══════════════════ */
+  #dashboard{padding-top:5rem}
+  .dash-layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 65px)}
+  .sidebar{background:var(--surface);border-right:1px solid var(--border);padding:1.5rem 1rem}
+  .sidebar-section{margin-bottom:2rem}
+  .sidebar-label{font-size:0.7rem;font-family:var(--font-mono);color:var(--text3);letter-spacing:0.1em;padding:0 0.75rem;margin-bottom:0.5rem}
+  .sidebar-item{display:flex;align-items:center;gap:0.75rem;padding:0.6rem 0.75rem;border-radius:8px;cursor:pointer;font-size:0.85rem;color:var(--text2);transition:all 0.2s;border:none;background:none;width:100%;text-align:left}
+  .sidebar-item:hover{background:var(--surface2);color:var(--text)}
+  .sidebar-item.active{background:rgba(34,197,94,0.1);color:var(--accent)}
+  .sidebar-item .icon{font-size:1rem;width:20px;text-align:center}
+  .dash-main{padding:2rem;overflow:auto}
+  .dash-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2rem}
+  .dash-greeting{font-family:var(--font-head);font-size:1.5rem;font-weight:700}
+  .dash-date{font-size:0.8rem;color:var(--text2);font-family:var(--font-mono);margin-top:0.25rem}
+  .dash-period{display:flex;gap:0.5rem}
+  .period-btn{padding:0.4rem 0.85rem;border-radius:6px;font-size:0.8rem;cursor:pointer;border:1px solid var(--border);background:none;color:var(--text2);transition:all 0.2s}
+  .period-btn.active{background:var(--accent);color:#0a0f0a;border-color:transparent;font-weight:700}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem}
+  .kpi-card{padding:1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;position:relative;overflow:hidden}
+  .kpi-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent)}
+  .kpi-label{font-size:0.75rem;color:var(--text2);font-family:var(--font-mono);margin-bottom:0.75rem}
+  .kpi-value{font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--text);line-height:1}
+  .kpi-unit{font-size:0.85rem;color:var(--text2);margin-left:0.3rem}
+  .kpi-change{display:flex;align-items:center;gap:0.3rem;font-size:0.75rem;margin-top:0.5rem}
+  .kpi-change.down{color:var(--accent)}
+  .kpi-change.up{color:var(--danger)}
+
+  .dash-grid{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+  .dash-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem}
+  .dash-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+  .dash-card-title{font-family:var(--font-head);font-weight:700;font-size:0.95rem}
+  .dash-card-sub{font-size:0.75rem;color:var(--text3);font-family:var(--font-mono)}
+
+  /* Chart bars */
+  .bar-chart{display:flex;align-items:flex-end;gap:0.5rem;height:140px;margin-bottom:0.5rem}
+  .bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:0.4rem;height:100%}
+  .bar{width:100%;border-radius:4px 4px 0 0;transition:all 0.3s;cursor:pointer;position:relative}
+  .bar:hover{filter:brightness(1.2)}
+  .bar-label{font-size:0.65rem;color:var(--text3);font-family:var(--font-mono)}
+
+  /* Donut placeholder */
+  .donut-wrap{position:relative;width:140px;height:140px;margin:0 auto 1rem}
+  .donut-svg{transform:rotate(-90deg)}
+  .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .donut-val{font-family:var(--font-head);font-weight:800;font-size:1.4rem;color:var(--text)}
+  .donut-sub{font-size:0.65rem;color:var(--text2);font-family:var(--font-mono)}
+  .legend{display:flex;flex-direction:column;gap:0.5rem}
+  .legend-item{display:flex;align-items:center;gap:0.6rem;font-size:0.78rem;color:var(--text2)}
+  .legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+  /* Emission sources table */
+  .sources-table{width:100%;border-collapse:collapse}
+  .sources-table th{font-size:0.72rem;font-family:var(--font-mono);color:var(--text3);text-align:left;padding:0.5rem 0;border-bottom:1px solid var(--border)}
+  .sources-table td{padding:0.75rem 0;border-bottom:1px solid rgba(30,46,30,0.5);font-size:0.85rem;vertical-align:middle}
+  .source-badge{display:inline-flex;align-items:center;gap:0.4rem}
+  .source-dot{width:6px;height:6px;border-radius:50%}
+  .severity{padding:0.2rem 0.6rem;border-radius:100px;font-size:0.7rem;font-family:var(--font-mono)}
+  .severity.high{background:rgba(239,68,68,0.1);color:var(--danger)}
+  .severity.medium{background:rgba(249,115,22,0.1);color:var(--warn)}
+  .severity.low{background:rgba(34,197,94,0.1);color:var(--accent)}
+
+  /* Recommendations */
+  .reco-list{display:flex;flex-direction:column;gap:0.75rem}
+  .reco-item{display:flex;align-items:flex-start;gap:1rem;padding:1rem;background:var(--surface2);border-radius:8px;border:1px solid var(--border);transition:all 0.2s;cursor:pointer}
+  .reco-item:hover{border-color:rgba(34,197,94,0.3)}
+  .reco-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+  .reco-content{flex:1}
+  .reco-title{font-weight:600;font-size:0.85rem;margin-bottom:0.2rem}
+  .reco-desc{font-size:0.78rem;color:var(--text2);line-height:1.5}
+  .reco-impact{font-size:0.72rem;font-family:var(--font-mono);color:var(--accent);margin-top:0.3rem}
+
+  /* Input form for emissions */
+  .input-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem}
+  .input-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem}
+  .input-group label{display:block;font-size:0.75rem;color:var(--text2);font-family:var(--font-mono);margin-bottom:0.4rem}
+  .input-group input,.input-group select{width:100%;padding:0.6rem 0.8rem;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:0.85rem;outline:none;transition:all 0.2s}
+  .input-group input:focus,.input-group select:focus{border-color:var(--accent)}
+  .input-group select option{background:var(--surface2)}
+  .calc-btn{padding:0.7rem 1.5rem;background:var(--accent);color:#0a0f0a;border:none;border-radius:8px;font-family:var(--font-head);font-weight:700;font-size:0.9rem;cursor:pointer;transition:all 0.2s;margin-top:1rem}
+  .calc-btn:hover{background:var(--accent2)}
+  .calc-result{margin-top:1rem;padding:1rem;background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2);border-radius:8px;display:none}
+  .calc-result.show{display:block}
+  .calc-result-val{font-family:var(--font-head);font-size:1.5rem;font-weight:800;color:var(--accent)}
+
+  /* Progress tracking */
+  .progress-section{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+  .goal-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem}
+  .goal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem}
+  .goal-title{font-family:var(--font-head);font-weight:700;font-size:0.95rem}
+  .goal-year{font-size:0.75rem;color:var(--accent);font-family:var(--font-mono)}
+  .goal-bar-wrap{height:10px;background:var(--surface2);border-radius:5px;overflow:hidden;margin-bottom:0.75rem}
+  .goal-bar{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .goal-stats{display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text2)}
+  .goal-pct{font-family:var(--font-mono);color:var(--accent);font-weight:700}
+
+  /* Scenario planner */
+  .scenario-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem}
+  .scenario-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem}
+  .scenario-card{padding:1.2rem;border:2px solid var(--border);border-radius:10px;cursor:pointer;transition:all 0.2s;background:var(--surface2)}
+  .scenario-card:hover,.scenario-card.selected{border-color:var(--accent);background:rgba(34,197,94,0.05)}
+  .scenario-name{font-family:var(--font-head);font-weight:700;margin-bottom:0.4rem;font-size:0.9rem}
+  .scenario-desc{font-size:0.78rem;color:var(--text2);margin-bottom:0.75rem;line-height:1.5}
+  .scenario-reduction{font-family:var(--font-mono);font-size:1.1rem;font-weight:700;color:var(--accent)}
+
+  /* Report page */
+  .report-controls{display:flex;gap:1rem;align-items:center;margin-bottom:2rem;flex-wrap:wrap}
+  .report-select{padding:0.6rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:0.875rem;cursor:pointer;outline:none}
+  .report-btn{padding:0.6rem 1.2rem;border-radius:8px;font-size:0.85rem;cursor:pointer;font-weight:600;transition:all 0.2s;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+  .report-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .report-btn.primary{background:var(--accent);color:#0a0f0a;border-color:transparent;font-family:var(--font-head)}
+  .report-btn.primary:hover{background:var(--accent2)}
+
+  /* Alerts */
+  .alert{padding:0.75rem 1rem;border-radius:8px;font-size:0.85rem;margin-bottom:0.75rem;display:flex;align-items:center;gap:0.75rem}
+  .alert.warn{background:rgba(249,115,22,0.1);border:1px solid rgba(249,115,22,0.2);color:var(--warn)}
+  .alert.success{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.2);color:var(--accent)}
+
+  /* Toast */
+  .toast{position:fixed;bottom:2rem;right:2rem;padding:1rem 1.5rem;background:var(--surface);border:1px solid var(--accent);border-radius:10px;font-size:0.875rem;z-index:999;transform:translateY(100px);opacity:0;transition:all 0.3s;max-width:300px}
+  .toast.show{transform:translateY(0);opacity:1}
+
+  /* Footer */
+  footer{background:var(--surface);border-top:1px solid var(--border);padding:3rem 2.5rem;margin-top:4rem}
+  .footer-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem}
+  .footer-brand{font-family:var(--font-head);font-size:1.2rem;font-weight:800;color:var(--accent);margin-bottom:0.75rem}
+  .footer-desc{font-size:0.85rem;color:var(--text2);line-height:1.7}
+  .footer-col-title{font-family:var(--font-head);font-weight:700;font-size:0.9rem;margin-bottom:1rem}
+  .footer-link{display:block;font-size:0.85rem;color:var(--text2);margin-bottom:0.5rem;cursor:pointer;transition:color 0.2s}
+  .footer-link:hover{color:var(--accent)}
+  .footer-bottom{max-width:1200px;margin:2rem auto 0;padding-top:1.5rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;color:var(--text3)}
+
+  /* Active panel in dashboard */
+  .dash-panel{display:none}
+  .dash-panel.active{display:block}
+
+  @media(max-width:900px){
+    .features-grid,.steps,.mission-cards,.team-grid,.kpi-grid,.progress-section,.scenario-grid,.input-grid{grid-template-columns:1fr 1fr}
+    .dash-layout{grid-template-columns:1fr}
+    .about-hero{grid-template-columns:1fr}
+    .dash-grid{grid-template-columns:1fr}
+    .footer-inner{grid-template-columns:1fr 1fr}
+    #login{flex-direction:column}
+    .login-right{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">Carbon<span>OS</span></div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="showPage('home');setActiveNav(this)">Home</button>
+    <button class="nav-link" onclick="showPage('about');setActiveNav(this)">About</button>
+    <button class="nav-link" onclick="showPage('dashboard');setActiveNav(this)">Dashboard</button>
+    <button class="nav-link" onclick="showPage('report');setActiveNav(this)">Reports</button>
+    <button class="nav-cta" onclick="showPage('login');setActiveNav(this)">Sign In</button>
+  </div>
+</nav>
+
+<!-- ═══════════════ HOME PAGE ═══════════════ -->
+<div id="home" class="page active">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div style="position:relative;display:flex;flex-direction:column;align-items:center">
+      <div class="hero-badge">Live Emission Intelligence Platform</div>
+      <h1>Track. Reduce.<br><span class="line2">Decarbonize.</span></h1>
+      <p class="hero-sub">A comprehensive carbon emission tracking system built for educational institutions, corporate campuses, and industrial facilities — with real-time monitoring and AI-powered reduction strategies.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="showPage('dashboard');setActiveNavByIndex(2)">Launch Dashboard →</button>
+        <button class="btn-secondary" onclick="showPage('about');setActiveNavByIndex(1)">Learn More</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item"><div class="stat-num">40+</div><div class="stat-label">Emission Sources</div></div>
+        <div class="stat-item"><div class="stat-num">3</div><div class="stat-label">Scenario Models</div></div>
+        <div class="stat-item"><div class="stat-num">ISO</div><div class="stat-label">14064 Compliant</div></div>
+        <div class="stat-item"><div class="stat-num">Real</div><div class="stat-label">-Time Tracking</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">// CAPABILITIES</div>
+    <h2 class="section-title">Everything you need to<br>reach net zero</h2>
+    <p class="section-sub">Built on the GHG Protocol framework — covering Scope 1, 2, and 3 emissions across your entire institution.</p>
+    <div class="features-grid">
+      <div class="feat-card">
+        <div class="feat-icon">📡</div>
+        <div class="feat-title">Multi-Source Tracking</div>
+        <div class="feat-desc">Monitor emissions from energy consumption, transportation, waste, water, and procurement across all scopes simultaneously.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🎯</div>
+        <div class="feat-title">Hotspot Identification</div>
+        <div class="feat-desc">AI-powered analysis automatically identifies your highest-impact emission sources and prioritizes reduction opportunities.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🗺️</div>
+        <div class="feat-title">Scenario Planning</div>
+        <div class="feat-desc">Model Business-as-Usual, Moderate Action, and Aggressive Decarbonization pathways to 2050 with interactive simulations.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📊</div>
+        <div class="feat-title">Automated Reporting</div>
+        <div class="feat-desc">Generate compliant reports for GRI, CDP, TCFD, and government requirements with a single click — audit-ready always.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📈</div>
+        <div class="feat-title">Progress Dashboards</div>
+        <div class="feat-desc">Track targets against Science-Based Targets initiative (SBTi) benchmarks with live KPI monitoring and trend analysis.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">⚡</div>
+        <div class="feat-title">Reduction Strategies</div>
+        <div class="feat-desc">Get measurable, cost-quantified reduction recommendations ranked by impact and implementation feasibility.</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:4rem 0">
+    <div class="section" style="padding-top:0;padding-bottom:0">
+      <div class="section-label">// HOW IT WORKS</div>
+      <h2 class="section-title">Simple. Powerful. Actionable.</h2>
+      <div class="steps">
+        <div class="step"><div class="step-num">01</div><div class="step-title">Connect Data Sources</div><div class="step-desc">Integrate utility bills, fuel records, commute surveys, and procurement data.</div></div>
+        <div class="step"><div class="step-num">02</div><div class="step-title">Auto-Calculate Emissions</div><div class="step-desc">CarbonOS applies IPCC-validated emission factors across all three scopes.</div></div>
+        <div class="step"><div class="step-num">03</div><div class="step-title">Identify Hotspots</div><div class="step-desc">Visual dashboards reveal where your biggest reduction opportunities lie.</div></div>
+        <div class="step"><div class="step-num">04</div><div class="step-title">Execute & Track</div><div class="step-desc">Implement recommendations and measure real-world impact against targets.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div><div class="footer-brand">CarbonOS</div><div class="footer-desc">Empowering institutions to measure, manage and reduce their carbon footprint through intelligent tracking and actionable insights.</div></div>
+      <div><div class="footer-col-title">Platform</div><span class="footer-link" onclick="showPage('dashboard')">Dashboard</span><span class="footer-link" onclick="showPage('report')">Reports</span><span class="footer-link">API Docs</span></div>
+      <div><div class="footer-col-title">Company</div><span class="footer-link" onclick="showPage('about')">About</span><span class="footer-link">Blog</span><span class="footer-link">Careers</span></div>
+      <div><div class="footer-col-title">Legal</div><span class="footer-link">Privacy</span><span class="footer-link">Terms</span><span class="footer-link">Security</span></div>
+    </div>
+    <div class="footer-bottom"><span>© 2025 CarbonOS. All rights reserved.</span><span>Built for a sustainable future 🌿</span></div>
+  </footer>
+</div>
+
+<!-- ═══════════════ ABOUT PAGE ═══════════════ -->
+<div id="about" class="page">
+  <div class="about-hero">
+    <div>
+      <div class="about-label">// OUR MISSION</div>
+      <h1 class="about-title">Built to fight<br>climate change<br><span style="color:var(--accent)">at scale.</span></h1>
+      <p class="about-text">Educational institutions, corporate campuses, and industrial facilities collectively account for a significant share of global greenhouse gas emissions — yet most lack the tools to even measure their footprint, let alone reduce it.</p>
+      <p class="about-text">CarbonOS was created to close that gap: a purpose-built platform that transforms raw operational data into actionable climate intelligence.</p>
+    </div>
+    <div class="about-visual">
+      <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text3);margin-bottom:1.2rem">// TYPICAL INSTITUTION BREAKDOWN</div>
+      <div class="emission-breakdown">
+        <div class="emission-row"><span class="emission-label">Energy</span><div class="emission-bar-wrap"><div class="emission-bar" style="width:72%"></div></div><span class="emission-val">72%</span></div>
+        <div class="emission-row"><span class="emission-label">Transport</span><div class="emission-bar-wrap"><div class="emission-bar" style="width:18%"></div></div><span class="emission-val">18%</span></div>
+        <div class="emission-row"><span class="emission-label">Waste</span><div class="emission-bar-wrap"><div class="emission-bar" style="width:6%"></div></div><span class="emission-val">6%</span></div>
+        <div class="emission-row"><span class="emission-label">Water</span><div class="emission-bar-wrap"><div class="emission-bar" style="width:3%"></div></div><span class="emission-val">3%</span></div>
+        <div class="emission-row"><span class="emission-label">Other</span><div class="emission-bar-wrap"><div class="emission-bar" style="width:1%"></div></div><span class="emission-val">1%</span></div>
+      </div>
+      <div style="margin-top:1.5rem;padding-top:1.2rem;border-top:1px solid var(--border)">
+        <div style="font-size:0.8rem;color:var(--text2);font-family:var(--font-mono)">Avg. institution: <span style="color:var(--accent);font-weight:700">4,800 tCO₂e/year</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mission-section">
+    <div class="section-label">// WHAT WE STAND FOR</div>
+    <h2 class="section-title">Our principles</h2>
+    <div class="mission-cards">
+      <div class="mission-card"><div class="mission-card-icon">🔬</div><div class="mission-card-title">Science-Based</div><div class="mission-card-text">All emission factors and calculation methodologies are sourced from IPCC guidelines and the GHG Protocol. Every number is traceable and defensible.</div></div>
+      <div class="mission-card"><div class="mission-card-icon">🌍</div><div class="mission-card-title">Globally Relevant</div><div class="mission-card-text">Country-specific emission factors for electricity grids, regional transport data, and local regulations — accuracy wherever you operate.</div></div>
+      <div class="mission-card"><div class="mission-card-icon">🔒</div><div class="mission-card-title">Transparent & Auditable</div><div class="mission-card-text">Full audit trails, methodology disclosures, and third-party verification support. Nothing hidden — designed for compliance from day one.</div></div>
+    </div>
+  </div>
+
+  <div class="team-section">
+    <div class="section-label">// THE TEAM</div>
+    <h2 class="section-title">Who's behind CarbonOS</h2>
+    <div class="team-grid">
+      <div class="team-card"><div class="team-avatar" style="background:rgba(34,197,94,0.1);border-color:rgba(34,197,94,0.3)">🌿</div><div class="team-name">Aryan Mehta</div><div class="team-role">CEO & Co-Founder</div></div>
+      <div class="team-card"><div class="team-avatar" style="background:rgba(74,222,128,0.1);border-color:rgba(74,222,128,0.3)">⚡</div><div class="team-name">Priya Sharma</div><div class="team-role">CTO & Co-Founder</div></div>
+      <div class="team-card"><div class="team-avatar" style="background:rgba(134,239,172,0.1);border-color:rgba(134,239,172,0.3)">📊</div><div class="team-name">Diego Torres</div><div class="team-role">Head of Data Science</div></div>
+      <div class="team-card"><div class="team-avatar" style="background:rgba(34,197,94,0.1);border-color:rgba(34,197,94,0.3)">🎯</div><div class="team-name">Amara Osei</div><div class="team-role">Climate Strategy Lead</div></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div><div class="footer-brand">CarbonOS</div><div class="footer-desc">Empowering institutions to measure, manage and reduce their carbon footprint.</div></div>
+      <div><div class="footer-col-title">Platform</div><span class="footer-link" onclick="showPage('dashboard')">Dashboard</span><span class="footer-link" onclick="showPage('report')">Reports</span></div>
+      <div><div class="footer-col-title">Company</div><span class="footer-link" onclick="showPage('about')">About</span><span class="footer-link">Blog</span></div>
+      <div><div class="footer-col-title">Contact</div><span class="footer-link">hello@carbonos.io</span><span class="footer-link">+91 98765 43210</span></div>
+    </div>
+    <div class="footer-bottom"><span>© 2025 CarbonOS.</span><span>🌿 Carbon neutral hosting</span></div>
+  </footer>
+</div>
+
+<!-- ═══════════════ LOGIN PAGE ═══════════════ -->
+<div id="login" class="page" style="padding-top:65px">
+  <div class="login-left">
+    <div class="login-form-wrap">
+      <div class="login-title">Welcome back</div>
+      <div class="login-sub">Sign in to your CarbonOS workspace</div>
+      <div class="form-tabs">
+        <button class="form-tab active" onclick="switchTab('signin',this)">Sign In</button>
+        <button class="form-tab" onclick="switchTab('signup',this)">Register</button>
+      </div>
+
+      <!-- SIGN IN FORM -->
+      <div id="signin-form">
+        <div class="form-group"><label class="form-label">EMAIL ADDRESS</label><input class="form-input" type="email" placeholder="you@institution.edu"></div>
+        <div class="form-group"><label class="form-label">PASSWORD</label><input class="form-input" type="password" placeholder="••••••••••"></div>
+        <div class="forgot">Forgot password?</div>
+        <button class="submit-btn" onclick="handleLogin()">Sign In to Dashboard</button>
+        <div class="divider">or continue with</div>
+        <button class="oauth-btn" onclick="handleLogin()">🏛️ &nbsp; Sign in with Institution SSO</button>
+      </div>
+
+      <!-- SIGN UP FORM -->
+      <div id="signup-form" style="display:none">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">FIRST NAME</label><input class="form-input" type="text" placeholder="Aryan"></div>
+          <div class="form-group"><label class="form-label">LAST NAME</label><input class="form-input" type="text" placeholder="Mehta"></div>
+        </div>
+        <div class="form-group"><label class="form-label">WORK EMAIL</label><input class="form-input" type="email" placeholder="aryan@institution.edu"></div>
+        <div class="form-group"><label class="form-label">INSTITUTION TYPE</label>
+          <select class="form-select"><option>Select type...</option><option>Educational Institution</option><option>Corporate Campus</option><option>Industrial Facility</option><option>Government Building</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">INSTITUTION NAME</label><input class="form-input" type="text" placeholder="IIT Madras / TCS Campus..."></div>
+        <div class="form-group"><label class="form-label">CREATE PASSWORD</label><input class="form-input" type="password" placeholder="Min 8 characters"></div>
+        <button class="submit-btn" onclick="handleLogin()">Create Account →</button>
+      </div>
+    </div>
+  </div>
+  <div class="login-right">
+    <div style="position:relative;z-index:1;width:100%;max-width:320px">
+      <div class="login-brand">CarbonOS</div>
+      <div class="login-brand-sub">Emission Intelligence Platform</div>
+      <div class="mini-dashboard">
+        <div class="mini-dash-header">
+          <span class="mini-dash-title">Live Overview</span>
+          <span class="mini-dash-badge">● Live</span>
+        </div>
+        <div style="margin-bottom:1.2rem">
+          <div style="font-size:0.7rem;color:var(--text3);font-family:var(--font-mono);margin-bottom:0.3rem">TOTAL EMISSIONS (tCO₂e)</div>
+          <div style="font-family:var(--font-head);font-size:1.8rem;font-weight:800;color:var(--accent)">4,218 <span style="font-size:0.8rem;color:var(--accent3)">↓ 12%</span></div>
+        </div>
+        <div class="mini-bars">
+          <div class="mini-bar-row"><span class="mini-bar-label">Electricity</span><div class="mini-bar-bg"><div class="mini-bar-fill" style="width:78%;background:var(--accent)"></div></div><span class="mini-bar-val">3,290</span></div>
+          <div class="mini-bar-row"><span class="mini-bar-label">Fuel</span><div class="mini-bar-bg"><div class="mini-bar-fill" style="width:35%;background:var(--warn)"></div></div><span class="mini-bar-val">542</span></div>
+          <div class="mini-bar-row"><span class="mini-bar-label">Transport</span><div class="mini-bar-bg"><div class="mini-bar-fill" style="width:22%;background:#60a5fa"></div></div><span class="mini-bar-val">298</span></div>
+          <div class="mini-bar-row"><span class="mini-bar-label">Waste</span><div class="mini-bar-bg"><div class="mini-bar-fill" style="width:8%;background:#c084fc"></div></div><span class="mini-bar-val">88</span></div>
+        </div>
+        <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);font-size:0.72rem;color:var(--text3);font-family:var(--font-mono)">Target 2030: <span style="color:var(--accent)">2,100 tCO₂e</span> · 50% reduction</div>
+      </div>
+      <div style="margin-top:1.5rem;padding:1rem;border:1px solid var(--border);border-radius:8px;font-size:0.8rem;color:var(--text2);background:rgba(34,197,94,0.04)">
+        <span style="color:var(--accent);font-weight:700">✓ ISO 14064 Compliant</span> &nbsp;·&nbsp; GHG Protocol &nbsp;·&nbsp; SBTi Ready
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ DASHBOARD PAGE ═══════════════ -->
+<div id="dashboard" class="page">
+  <div class="dash-layout">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div style="padding:0 0.75rem;margin-bottom:1.5rem">
+        <div style="font-family:var(--font-head);font-weight:700;font-size:0.9rem;color:var(--accent)">CarbonOS</div>
+        <div style="font-size:0.72rem;color:var(--text3);font-family:var(--font-mono)">GreenTech Institute</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">OVERVIEW</div>
+        <button class="sidebar-item active" onclick="showPanel('overview',this)"><span class="icon">📊</span> Dashboard</button>
+        <button class="sidebar-item" onclick="showPanel('calculator',this)"><span class="icon">🔢</span> Calculator</button>
+        <button class="sidebar-item" onclick="showPanel('tracking',this)"><span class="icon">🎯</span> Goal Tracking</button>
+        <button class="sidebar-item" onclick="showPanel('scenarios',this)"><span class="icon">🗺️</span> Scenarios</button>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">EMISSIONS</div>
+        <button class="sidebar-item" onclick="showPanel('sources',this)"><span class="icon">📡</span> Sources</button>
+        <button class="sidebar-item" onclick="showPanel('recommendations',this)"><span class="icon">💡</span> Recommendations</button>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">ACCOUNT</div>
+        <button class="sidebar-item" onclick="showPage('report');setActiveNavByIndex(3)"><span class="icon">📄</span> Reports</button>
+        <button class="sidebar-item" onclick="showPage('login')"><span class="icon">🚪</span> Sign Out</button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="dash-main">
+
+      <!-- OVERVIEW PANEL -->
+      <div id="panel-overview" class="dash-panel active">
+        <div class="dash-header">
+          <div><div class="dash-greeting">Emission Dashboard</div><div class="dash-date" id="dash-date"></div></div>
+          <div class="dash-period">
+            <button class="period-btn active" onclick="setPeriod(this)">Monthly</button>
+            <button class="period-btn" onclick="setPeriod(this)">Quarterly</button>
+            <button class="period-btn" onclick="setPeriod(this)">Annual</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">TOTAL EMISSIONS</div>
+            <div><span class="kpi-value">4,218</span><span class="kpi-unit">tCO₂e</span></div>
+            <div class="kpi-change down">↓ 12.4% vs last year</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">SCOPE 1 (DIRECT)</div>
+            <div><span class="kpi-value">842</span><span class="kpi-unit">tCO₂e</span></div>
+            <div class="kpi-change down">↓ 8.1% vs last year</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">SCOPE 2 (ENERGY)</div>
+            <div><span class="kpi-value">2,890</span><span class="kpi-unit">tCO₂e</span></div>
+            <div class="kpi-change down">↓ 15.2% vs last year</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">SCOPE 3 (OTHER)</div>
+            <div><span class="kpi-value">486</span><span class="kpi-unit">tCO₂e</span></div>
+            <div class="kpi-change up">↑ 3.2% vs last year</div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <div><div class="dash-card-title">Monthly Emissions Trend</div><div class="dash-card-sub">tCO₂e — current year vs prior year</div></div>
+            </div>
+            <div class="bar-chart" id="trend-chart"></div>
+            <div style="display:flex;gap:1.5rem;margin-top:0.5rem">
+              <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;color:var(--text2)"><div style="width:10px;height:10px;border-radius:2px;background:var(--accent)"></div>2025</div>
+              <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;color:var(--text2)"><div style="width:10px;height:10px;border-radius:2px;background:var(--surface2);border:1px solid var(--border)"></div>2024</div>
+            </div>
+          </div>
+          <div class="dash-card">
+            <div class="dash-card-header"><div class="dash-card-title">By Scope</div></div>
+            <div class="donut-wrap">
+              <svg class="donut-svg" width="140" height="140" viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r="52" fill="none" stroke="#162016" stroke-width="18"/>
+                <circle cx="70" cy="70" r="52" fill="none" stroke="#ef4444" stroke-width="18" stroke-dasharray="77 249" stroke-dashoffset="0" stroke-linecap="round"/>
+                <circle cx="70" cy="70" r="52" fill="none" stroke="var(--accent)" stroke-width="18" stroke-dasharray="180 146" stroke-dashoffset="-77" stroke-linecap="round"/>
+                <circle cx="70" cy="70" r="52" fill="none" stroke="#f97316" stroke-width="18" stroke-dasharray="43 283" stroke-dashoffset="-257" stroke-linecap="round"/>
+              </svg>
+              <div class="donut-center"><div class="donut-val">4,218</div><div class="donut-sub">tCO₂e total</div></div>
+            </div>
+            <div class="legend">
+              <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>Scope 2 — 68.5%</div>
+              <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div>Scope 1 — 20.0%</div>
+              <div class="legend-item"><div class="legend-dot" style="background:#f97316"></div>Scope 3 — 11.5%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-card" style="margin-bottom:1.5rem">
+          <div class="dash-card-header"><div class="dash-card-title">Top Emission Sources</div><div class="dash-card-sub">Ranked by annual contribution</div></div>
+          <table class="sources-table">
+            <thead><tr><th>SOURCE</th><th>CATEGORY</th><th>tCO₂e/yr</th><th>SHARE</th><th>SEVERITY</th><th>TREND</th></tr></thead>
+            <tbody>
+              <tr><td><div class="source-badge"><div class="source-dot" style="background:var(--accent)"></div>Grid Electricity</div></td><td style="color:var(--text2);font-size:0.8rem">Scope 2</td><td style="font-family:var(--font-mono)">2,890</td><td style="font-family:var(--font-mono);color:var(--text2)">68.5%</td><td><span class="severity high">Critical</span></td><td style="color:var(--accent)">↓ 15%</td></tr>
+              <tr><td><div class="source-badge"><div class="source-dot" style="background:#f97316"></div>Natural Gas HVAC</div></td><td style="color:var(--text2);font-size:0.8rem">Scope 1</td><td style="font-family:var(--font-mono)">542</td><td style="font-family:var(--font-mono);color:var(--text2)">12.8%</td><td><span class="severity high">High</span></td><td style="color:var(--danger)">↑ 3%</td></tr>
+              <tr><td><div class="source-badge"><div class="source-dot" style="background:#60a5fa"></div>Staff Commuting</div></td><td style="color:var(--text2);font-size:0.8rem">Scope 3</td><td style="font-family:var(--font-mono)">298</td><td style="font-family:var(--font-mono);color:var(--text2)">7.1%</td><td><span class="severity medium">Medium</span></td><td style="color:var(--danger)">↑ 5%</td></tr>
+              <tr><td><div class="source-badge"><div class="source-dot" style="background:#c084fc"></div>Fleet Vehicles</div></td><td style="color:var(--text2);font-size:0.8rem">Scope 1</td><td style="font-family:var(--font-mono)">300</td><td style="font-family:var(--font-mono);color:var(--text2)">7.1%</td><td><span class="severity medium">Medium</span></td><td style="color:var(--accent)">↓ 2%</td></tr>
+              <tr><td><div class="source-badge"><div class="source-dot" style="background:#34d399"></div>Waste & Landfill</div></td><td style="color:var(--text2);font-size:0.8rem">Scope 3</td><td style="font-family:var(--font-mono)">88</td><td style="font-family:var(--font-mono);color:var(--text2)">2.1%</td><td><span class="severity low">Low</span></td><td style="color:var(--accent)">↓ 8%</td></tr>
+              <tr><td><div class="source-badge"><div class="source-dot" style="background:#fbbf24"></div>Business Travel</div></td><td style="color:var(--text2);font-size:0.8rem">Scope 3</td><td style="font-family:var(--font-mono)">100</td><td style="font-family:var(--font-mono);color:var(--text2)">2.4%</td><td><span class="severity low">Low</span></td><td style="color:var(--accent)">↓ 20%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CALCULATOR PANEL -->
+      <div id="panel-calculator" class="dash-panel">
+        <div class="dash-header"><div><div class="dash-greeting">Emission Calculator</div><div class="dash-date">Calculate emissions from any activity source</div></div></div>
+        <div class="alert warn">⚠️ Using IPCC AR6 emission factors. Ensure data is for the correct reporting period.</div>
+        <div class="input-section">
+          <div class="dash-card-title">⚡ Electricity Consumption</div>
+          <div class="input-grid">
+            <div class="input-group"><label>CONSUMPTION (kWh)</label><input type="number" placeholder="e.g. 50000" id="kwh-input"></div>
+            <div class="input-group"><label>GRID REGION</label><select id="grid-select"><option value="0.82">India (National Grid)</option><option value="0.45">EU Average</option><option value="0.38">USA Average</option><option value="0.21">UK Grid</option><option value="0.05">Norway (Hydro)</option></select></div>
+            <div class="input-group"><label>PERIOD</label><select><option>Monthly</option><option>Quarterly</option><option>Annual</option></select></div>
+          </div>
+          <button class="calc-btn" onclick="calcElectricity()">Calculate CO₂e</button>
+          <div class="calc-result" id="elec-result">
+            <div style="font-size:0.75rem;color:var(--text2);font-family:var(--font-mono);margin-bottom:0.3rem">ELECTRICITY EMISSION</div>
+            <div class="calc-result-val" id="elec-val">— tCO₂e</div>
+          </div>
+        </div>
+        <div class="input-section">
+          <div class="dash-card-title">🚗 Transport & Fuel</div>
+          <div class="input-grid">
+            <div class="input-group"><label>FUEL TYPE</label><select id="fuel-type"><option value="2.31">Petrol/Gasoline</option><option value="2.68">Diesel</option><option value="2.00">LPG</option><option value="2.75">Natural Gas (per kg)</option></select></div>
+            <div class="input-group"><label>QUANTITY (litres)</label><input type="number" placeholder="e.g. 2000" id="fuel-qty"></div>
+            <div class="input-group"><label>VEHICLES</label><input type="number" placeholder="e.g. 10" id="fuel-vehicles"></div>
+          </div>
+          <button class="calc-btn" onclick="calcFuel()">Calculate CO₂e</button>
+          <div class="calc-result" id="fuel-result">
+            <div style="font-size:0.75rem;color:var(--text2);font-family:var(--font-mono);margin-bottom:0.3rem">TRANSPORT EMISSION</div>
+            <div class="calc-result-val" id="fuel-val">— tCO₂e</div>
+          </div>
+        </div>
+        <div class="input-section">
+          <div class="dash-card-title">🗑️ Waste & Water</div>
+          <div class="input-grid">
+            <div class="input-group"><label>WASTE TO LANDFILL (tonnes)</label><input type="number" placeholder="e.g. 50" id="waste-qty"></div>
+            <div class="input-group"><label>WASTE TYPE</label><select id="waste-type"><option value="0.58">Mixed Municipal</option><option value="0.7">Organic / Food</option><option value="0.02">Recycled Paper</option></select></div>
+            <div class="input-group"><label>WATER (m³)</label><input type="number" placeholder="e.g. 10000" id="water-qty"></div>
+          </div>
+          <button class="calc-btn" onclick="calcWaste()">Calculate CO₂e</button>
+          <div class="calc-result" id="waste-result">
+            <div style="font-size:0.75rem;color:var(--text2);font-family:var(--font-mono);margin-bottom:0.3rem">WASTE + WATER EMISSION</div>
+            <div class="calc-result-val" id="waste-val">— tCO₂e</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GOAL TRACKING PANEL -->
+      <div id="panel-tracking" class="dash-panel">
+        <div class="dash-header"><div><div class="dash-greeting">Goal Tracking</div><div class="dash-date">Science-Based Targets initiative (SBTi) aligned</div></div></div>
+        <div class="alert success">✓ On track to meet 2030 target. Current trajectory: -12%/year</div>
+        <div class="progress-section">
+          <div class="goal-card">
+            <div class="goal-header"><div class="goal-title">2025 Annual Target</div><div class="goal-year">4,500 tCO₂e</div></div>
+            <div class="goal-bar-wrap"><div class="goal-bar" style="width:70%"></div></div>
+            <div class="goal-stats"><span>Current: 4,218 tCO₂e</span><span class="goal-pct">94% of target ✓</span></div>
+          </div>
+          <div class="goal-card">
+            <div class="goal-header"><div class="goal-title">2030 Net-Zero Path</div><div class="goal-year">2,100 tCO₂e</div></div>
+            <div class="goal-bar-wrap"><div class="goal-bar" style="width:48%;background:linear-gradient(90deg,var(--warn),#fbbf24)"></div></div>
+            <div class="goal-stats"><span>Current: 4,218 → target 2,100</span><span class="goal-pct">48% progress</span></div>
+          </div>
+        </div>
+        <div class="dash-card" style="margin-bottom:1.5rem">
+          <div class="dash-card-header"><div class="dash-card-title">Reduction Milestone Timeline</div></div>
+          <div style="position:relative;padding:1.5rem 0">
+            <div style="position:absolute;left:20px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--accent),var(--warn),var(--danger))"></div>
+            <div id="milestones"></div>
+          </div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-card-header"><div class="dash-card-title">Year-over-Year Reduction</div></div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-top:0.5rem" id="yoy-chart"></div>
+        </div>
+      </div>
+
+      <!-- SCENARIOS PANEL -->
+      <div id="panel-scenarios" class="dash-panel">
+        <div class="dash-header"><div><div class="dash-greeting">Scenario Planner</div><div class="dash-date">Model long-term decarbonization pathways to 2050</div></div></div>
+        <div class="scenario-section">
+          <div class="dash-card-title">Select Decarbonization Pathway</div>
+          <div class="scenario-grid">
+            <div class="scenario-card" onclick="selectScenario(this,'bau')">
+              <div class="scenario-name">📈 Business as Usual</div>
+              <div class="scenario-desc">No major policy changes. Gradual efficiency improvements only. Emissions plateau around 2030.</div>
+              <div class="scenario-reduction" style="color:var(--danger)">-8% by 2030</div>
+            </div>
+            <div class="scenario-card selected" onclick="selectScenario(this,'moderate')">
+              <div class="scenario-name">🌿 Moderate Action</div>
+              <div class="scenario-desc">Solar PV installation, EV fleet transition, waste reduction program. Aligns with Paris Agreement 2°C pathway.</div>
+              <div class="scenario-reduction">-50% by 2030</div>
+            </div>
+            <div class="scenario-card" onclick="selectScenario(this,'aggressive')">
+              <div class="scenario-name">⚡ Aggressive Decarbonization</div>
+              <div class="scenario-desc">Full electrification, 100% renewable energy, circular economy. Targets net-zero by 2040.</div>
+              <div class="scenario-reduction" style="color:var(--accent2)">-85% by 2030</div>
+            </div>
+          </div>
+        </div>
+        <div class="dash-card" style="margin-bottom:1.5rem">
+          <div class="dash-card-header"><div class="dash-card-title">Projected Emission Trajectory</div><div class="dash-card-sub" id="scenario-label">Moderate Action pathway selected</div></div>
+          <div class="bar-chart" id="scenario-chart" style="height:160px"></div>
+          <div style="margin-top:1rem;padding:1rem;background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.15);border-radius:8px">
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;text-align:center">
+              <div><div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text3)">2025 BASELINE</div><div style="font-family:var(--font-head);font-size:1.3rem;font-weight:800;color:var(--text)">4,218 tCO₂e</div></div>
+              <div><div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text3)">2030 TARGET</div><div style="font-family:var(--font-head);font-size:1.3rem;font-weight:800;color:var(--accent)" id="target-2030">2,109 tCO₂e</div></div>
+              <div><div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text3)">2050 PROJECTION</div><div style="font-family:var(--font-head);font-size:1.3rem;font-weight:800;color:var(--accent2)" id="target-2050">422 tCO₂e</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOURCES PANEL -->
+      <div id="panel-sources" class="dash-panel">
+        <div class="dash-header"><div><div class="dash-greeting">Emission Sources</div><div class="dash-date">All monitored sources across Scope 1, 2 & 3</div></div></div>
+        <div class="dash-card">
+          <div class="dash-card-header"><div class="dash-card-title">Complete Source Inventory</div></div>
+          <table class="sources-table">
+            <thead><tr><th>SOURCE</th><th>SCOPE</th><th>CATEGORY</th><th>tCO₂e/yr</th><th>EF (kg/unit)</th><th>STATUS</th></tr></thead>
+            <tbody id="sources-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RECOMMENDATIONS PANEL -->
+      <div id="panel-recommendations" class="dash-panel">
+        <div class="dash-header"><div><div class="dash-greeting">Reduction Strategies</div><div class="dash-date">Ranked by emission impact and implementation feasibility</div></div></div>
+        <div class="reco-list" id="reco-list"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ REPORTS PAGE ═══════════════ -->
+<div id="report" class="page">
+  <div style="padding:6rem 2.5rem 2rem;max-width:1200px;margin:0 auto">
+    <div class="section-label">// REPORTING</div>
+    <h1 class="section-title">Emission Reports</h1>
+    <p style="color:var(--text2);margin-bottom:2rem">Generate audit-ready reports for GRI, CDP, TCFD, and government compliance.</p>
+
+    <div class="report-controls">
+      <select class="report-select"><option>GRI Standards</option><option>CDP Disclosure</option><option>TCFD Report</option><option>ISO 14064</option><option>Ministry of Environment</option></select>
+      <select class="report-select"><option>FY 2025</option><option>FY 2024</option><option>FY 2023</option></select>
+      <select class="report-select"><option>All Scopes</option><option>Scope 1 Only</option><option>Scope 2 Only</option><option>Scope 3 Only</option></select>
+      <button class="report-btn primary" onclick="generateReport()">⬇ Generate Report</button>
+      <button class="report-btn" onclick="showToast('Scheduled for monthly delivery')">📅 Schedule</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-bottom:2rem">
+      <div class="feat-card" style="cursor:pointer" onclick="showToast('GRI Report downloaded')">
+        <div class="feat-icon">📋</div>
+        <div class="feat-title">GRI Standards Report</div>
+        <div class="feat-desc">GRI 305: Emissions disclosure with full methodology notes and assurance statement.</div>
+        <div style="margin-top:1rem;font-size:0.75rem;font-family:var(--font-mono);color:var(--accent)">Last generated: Mar 2025 · PDF</div>
+      </div>
+      <div class="feat-card" style="cursor:pointer" onclick="showToast('CDP Report downloaded')">
+        <div class="feat-icon">🌐</div>
+        <div class="feat-title">CDP Climate Disclosure</div>
+        <div class="feat-desc">Full CDP C6 questionnaire pre-filled from your tracked data. Score: B.</div>
+        <div style="margin-top:1rem;font-size:0.75rem;font-family:var(--font-mono);color:var(--accent)">Last generated: Jan 2025 · XLSX</div>
+      </div>
+      <div class="feat-card" style="cursor:pointer" onclick="showToast('TCFD Report downloaded')">
+        <div class="feat-icon">🏦</div>
+        <div class="feat-title">TCFD Report</div>
+        <div class="feat-desc">Task Force on Climate-related Financial Disclosures aligned narrative with scenario analysis.</div>
+        <div style="margin-top:1rem;font-size:0.75rem;font-family:var(--font-mono);color:var(--accent)">Last generated: Dec 2024 · DOCX</div>
+      </div>
+    </div>
+
+    <div class="dash-card">
+      <div class="dash-card-header"><div class="dash-card-title">Report Audit Log</div></div>
+      <table class="sources-table">
+        <thead><tr><th>REPORT TYPE</th><th>GENERATED BY</th><th>DATE</th><th>FORMAT</th><th>STATUS</th></tr></thead>
+        <tbody>
+          <tr><td>GRI 305 Annual</td><td style="color:var(--text2)">Priya S.</td><td style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text2)">2025-03-01</td><td style="font-family:var(--font-mono);font-size:0.8rem">PDF</td><td><span class="severity low">Verified</span></td></tr>
+          <tr><td>CDP Q1 2025</td><td style="color:var(--text2)">Aryan M.</td><td style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text2)">2025-01-15</td><td style="font-family:var(--font-mono);font-size:0.8rem">XLSX</td><td><span class="severity low">Submitted</span></td></tr>
+          <tr><td>TCFD 2024</td><td style="color:var(--text2)">System</td><td style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text2)">2024-12-20</td><td style="font-family:var(--font-mono);font-size:0.8rem">DOCX</td><td><span class="severity medium">Under Review</span></td></tr>
+          <tr><td>ISO 14064</td><td style="color:var(--text2)">Diego T.</td><td style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text2)">2024-11-05</td><td style="font-family:var(--font-mono);font-size:0.8rem">PDF</td><td><span class="severity low">Certified</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══ PAGE ROUTING ═══
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function setActiveNav(el){
+  document.querySelectorAll('.nav-link,.nav-cta').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+}
+function setActiveNavByIndex(i){
+  const links=document.querySelectorAll('.nav-link,.nav-cta');
+  links.forEach(n=>n.classList.remove('active'));
+  if(links[i]) links[i].classList.add('active');
+}
+
+// ═══ DASHBOARD PANELS ═══
+function showPanel(id,el){
+  document.querySelectorAll('.dash-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  document.querySelectorAll('.sidebar-item').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ═══ PERIOD BUTTONS ═══
+function setPeriod(el){
+  document.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ═══ DATE ═══
+const d=new Date();
+const el=document.getElementById('dash-date');
+if(el) el.textContent=d.toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+// ═══ TREND CHART ═══
+const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const data2025=[320,295,340,310,290,325,350,300,285,310,295,298];
+const data2024=[365,340,385,360,338,372,398,350,330,358,342,337];
+const chart=document.getElementById('trend-chart');
+if(chart){
+  const maxVal=Math.max(...data2024);
+  months.forEach((m,i)=>{
+    const wrap=document.createElement('div');wrap.className='bar-wrap';
+    const b1=document.createElement('div');b1.className='bar';
+    b1.style.cssText=`height:${(data2024[i]/maxVal)*100}%;background:var(--surface2);border:1px solid var(--border)`;
+    const b2=document.createElement('div');b2.className='bar';
+    b2.style.cssText=`height:${(data2025[i]/maxVal)*100}%;background:linear-gradient(180deg,var(--accent2),var(--accent))`;
+    const label=document.createElement('div');label.className='bar-label';label.textContent=m;
+    wrap.appendChild(b1);wrap.appendChild(b2);wrap.appendChild(label);
+    chart.appendChild(wrap);
+  });
+}
+
+// ═══ SCENARIO CHART ═══
+const scenarioData={
+  bau:[4218,4100,3980,3900,3850,3820,3800,3780,3760,3750,3740,3730],
+  moderate:[4218,3800,3400,3000,2600,2300,2000,1700,1400,1100,800,600],
+  aggressive:[4218,3500,2800,2200,1600,1100,700,400,200,100,50,20]
+};
+let currentScenario='moderate';
+function renderScenario(){
+  const years=['2025','2026','2027','2028','2029','2030','2032','2034','2036','2040','2045','2050'];
+  const sc=document.getElementById('scenario-chart');
+  if(!sc) return;
+  sc.innerHTML='';
+  const d=scenarioData[currentScenario];
+  const mx=Math.max(...d);
+  years.forEach((y,i)=>{
+    const w=document.createElement('div');w.className='bar-wrap';
+    const b=document.createElement('div');b.className='bar';
+    const pct=(d[i]/mx)*100;
+    const col=currentScenario==='bau'?'var(--danger)':currentScenario==='moderate'?'var(--accent)':'var(--accent2)';
+    b.style.cssText=`height:${pct}%;background:linear-gradient(180deg,${col}80,${col})`;
+    const l=document.createElement('div');l.className='bar-label';l.textContent=y;
+    w.appendChild(b);w.appendChild(l);sc.appendChild(w);
+  });
+  const targets={bau:{t30:'3,850 tCO₂e',t50:'3,730 tCO₂e'},moderate:{t30:'2,109 tCO₂e',t50:'422 tCO₂e'},aggressive:{t30:'632 tCO₂e',t50:'20 tCO₂e'}};
+  const t=targets[currentScenario];
+  const t30=document.getElementById('target-2030');const t50=document.getElementById('target-2050');
+  if(t30) t30.textContent=t.t30; if(t50) t50.textContent=t.t50;
+}
+renderScenario();
+
+function selectScenario(el,sc){
+  document.querySelectorAll('.scenario-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');currentScenario=sc;
+  const labels={bau:'Business as Usual pathway selected',moderate:'Moderate Action pathway selected',aggressive:'Aggressive Decarbonization pathway selected'};
+  const sl=document.getElementById('scenario-label');if(sl) sl.textContent=labels[sc];
+  renderScenario();
+}
+
+// ═══ MILESTONES ═══
+const milestones=[
+  {year:'2025',label:'Baseline Established',val:'4,218 tCO₂e',done:true},
+  {year:'2026',label:'Solar PV Installation (500 kW)',val:'-280 tCO₂e',done:true},
+  {year:'2027',label:'LED Retrofit & BMS Upgrade',val:'-180 tCO₂e',done:false},
+  {year:'2028',label:'EV Fleet Transition (50%)',val:'-150 tCO₂e',done:false},
+  {year:'2030',label:'Net-Zero Electricity',val:'2,109 tCO₂e',done:false},
+  {year:'2035',label:'Full EV Fleet + Heat Pump',val:'-400 tCO₂e',done:false},
+];
+const ml=document.getElementById('milestones');
+if(ml){milestones.forEach(m=>{
+  ml.innerHTML+=`<div style="display:flex;align-items:flex-start;gap:1rem;margin-bottom:1.2rem;padding-left:40px">
+    <div style="width:12px;height:12px;border-radius:50%;background:${m.done?'var(--accent)':'var(--border)'};border:2px solid ${m.done?'var(--accent)':'var(--text3)'};flex-shrink:0;margin-top:3px;position:relative;left:-6px"></div>
+    <div><div style="font-size:0.7rem;font-family:var(--font-mono);color:var(--text3)">${m.year}</div>
+    <div style="font-weight:600;font-size:0.85rem;margin:0.15rem 0">${m.label}</div>
+    <div style="font-family:var(--font-mono);font-size:0.8rem;color:${m.done?'var(--accent)':'var(--text2)'}">${m.val}</div></div></div>`;
+});}
+
+// ═══ YOY CHART ═══
+const yoy=[{y:'2021',v:5200},{y:'2022',v:4900},{y:'2023',v:4730},{y:'2024',v:4810},{y:'2025',v:4218}];
+const yoyChart=document.getElementById('yoy-chart');
+if(yoyChart){const mx=5500;yoy.forEach(d=>{
+  yoyChart.innerHTML+=`<div style="text-align:center">
+    <div style="height:80px;display:flex;flex-direction:column;justify-content:flex-end;margin-bottom:0.5rem">
+      <div style="background:linear-gradient(180deg,var(--accent2),var(--accent));border-radius:4px 4px 0 0;height:${(d.v/mx)*100}%"></div>
+    </div>
+    <div style="font-family:var(--font-mono);font-size:0.8rem;color:var(--accent)">${d.v.toLocaleString()}</div>
+    <div style="font-size:0.72rem;color:var(--text3)">${d.y}</div></div>`;
+});}
+
+// ═══ SOURCES TABLE ═══
+const allSources=[
+  {name:'Grid Electricity',scope:'Scope 2',cat:'Energy',val:2890,ef:'0.82 kg/kWh'},
+  {name:'Natural Gas HVAC',scope:'Scope 1',cat:'Fuel',val:542,ef:'2.04 kg/m³'},
+  {name:'Fleet Diesel',scope:'Scope 1',cat:'Fuel',val:300,ef:'2.68 kg/L'},
+  {name:'Staff Commuting',scope:'Scope 3',cat:'Transport',val:298,ef:'0.21 kg/km'},
+  {name:'Business Travel',scope:'Scope 3',cat:'Transport',val:100,ef:'0.115 kg/km'},
+  {name:'Waste Landfill',scope:'Scope 3',cat:'Waste',val:88,ef:'0.58 kg/kg'},
+  {name:'Water Supply',scope:'Scope 3',cat:'Water',val:22,ef:'0.344 kg/m³'},
+  {name:'Refrigerants',scope:'Scope 1',cat:'Fugitive',val:45,ef:'1430 GWP'},
+  {name:'Paper Purchase',scope:'Scope 3',cat:'Procurement',val:18,ef:'1.0 kg/kg'},
+  {name:'Food Catering',scope:'Scope 3',cat:'Procurement',val:48,ef:'Varies'},
+];
+const stbody=document.getElementById('sources-tbody');
+if(stbody){allSources.forEach(s=>{
+  const sev=s.val>1000?'high':s.val>200?'medium':'low';
+  const sevLabel=s.val>1000?'Critical':s.val>200?'Medium':'Low';
+  stbody.innerHTML+=`<tr><td>${s.name}</td><td style="font-size:0.8rem;color:var(--text2)">${s.scope}</td><td style="font-size:0.8rem;color:var(--text2)">${s.cat}</td><td style="font-family:var(--font-mono)">${s.val.toLocaleString()}</td><td style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text2)">${s.ef}</td><td><span class="severity ${sev}">${sevLabel}</span></td></tr>`;
+});}
+
+// ═══ RECOMMENDATIONS ═══
+const recos=[
+  {icon:'☀️',bg:'rgba(34,197,94,0.1)',title:'Install Rooftop Solar PV (500 kW)',desc:'Replace 25% of grid electricity with on-site solar. ROI in 5.2 years at current grid prices.',impact:'↓ 820 tCO₂e/yr · Est. ₹18L savings/yr · High Impact'},
+  {icon:'💡',bg:'rgba(74,222,128,0.1)',title:'LED Lighting + Smart BMS',desc:'Replace all CFL/halogen with LED and install Building Management System for HVAC optimization.',impact:'↓ 380 tCO₂e/yr · Est. ₹9L savings/yr · Quick Win'},
+  {icon:'🚌',bg:'rgba(96,165,250,0.1)',title:'Electric Bus Shuttle Program',desc:'Replace diesel staff shuttles with EV buses. Reduce commute Scope 3 and fleet Scope 1 simultaneously.',impact:'↓ 210 tCO₂e/yr · ₹12L investment · Medium Term'},
+  {icon:'♻️',bg:'rgba(192,132,252,0.1)',title:'Zero Waste to Landfill Program',desc:'Implement composting and recycling streams. Target 80% diversion from landfill within 18 months.',impact:'↓ 70 tCO₂e/yr · Est. ₹2L savings/yr · Easy Win'},
+  {icon:'🌡️',bg:'rgba(249,115,22,0.1)',title:'HVAC Heat Pump Retrofit',desc:'Replace gas boilers with air-source heat pumps. Eliminates Scope 1 natural gas combustion.',impact:'↓ 542 tCO₂e/yr · ₹35L investment · High Impact'},
+  {icon:'🌳',bg:'rgba(34,197,94,0.1)',title:'Campus Tree Planting (500 trees)',desc:'Sequester residual emissions on-site. Contributes to biodiversity and air quality co-benefits.',impact:'↓ 12 tCO₂e/yr · Est. ₹1.5L cost · Co-Benefits'},
+];
+const rl=document.getElementById('reco-list');
+if(rl){recos.forEach(r=>{
+  rl.innerHTML+=`<div class="reco-item"><div class="reco-icon" style="background:${r.bg}">${r.icon}</div>
+  <div class="reco-content"><div class="reco-title">${r.title}</div><div class="reco-desc">${r.desc}</div><div class="reco-impact">${r.impact}</div></div></div>`;
+});}
+
+// ═══ CALCULATORS ═══
+function calcElectricity(){
+  const kwh=parseFloat(document.getElementById('kwh-input').value)||0;
+  const ef=parseFloat(document.getElementById('grid-select').value);
+  const result=(kwh*ef/1000).toFixed(3);
+  document.getElementById('elec-val').textContent=result+' tCO₂e';
+  document.getElementById('elec-result').classList.add('show');
+}
+function calcFuel(){
+  const qty=parseFloat(document.getElementById('fuel-qty').value)||0;
+  const ef=parseFloat(document.getElementById('fuel-type').value);
+  const result=(qty*ef/1000).toFixed(3);
+  document.getElementById('fuel-val').textContent=result+' tCO₂e';
+  document.getElementById('fuel-result').classList.add('show');
+}
+function calcWaste(){
+  const waste=parseFloat(document.getElementById('waste-qty').value)||0;
+  const ef=parseFloat(document.getElementById('waste-type').value);
+  const water=parseFloat(document.getElementById('water-qty').value)||0;
+  const result=(waste*ef*1000/1000+water*0.344/1000).toFixed(3);
+  document.getElementById('waste-val').textContent=result+' tCO₂e';
+  document.getElementById('waste-result').classList.add('show');
+}
+
+// ═══ AUTH ═══
+function switchTab(tab,el){
+  document.querySelectorAll('.form-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('signin-form').style.display=tab==='signin'?'block':'none';
+  document.getElementById('signup-form').style.display=tab==='signup'?'block':'none';
+}
+function handleLogin(){showPage('dashboard');setActiveNavByIndex(2);showToast('Welcome to CarbonOS!');}
+
+// ═══ REPORT ═══
+function generateReport(){showToast('Generating report... will download shortly');}
+
+// ═══ TOAST ═══
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>
